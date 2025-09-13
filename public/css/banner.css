@@ -1,0 +1,133 @@
+@import url("https://fonts.googleapis.com/css2?family=Ubuntu+Mono&display=swap");
+.bornobanner-section {
+  min-height: 100vh;
+  background: #ffffff;
+  font-family: "Ubuntu Mono", monospace;
+  font-weight: 400;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+/* bornowrapper: Two-column layout */
+.bornowrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 40px;
+  max-width: 1200px;
+  width: 100%;
+}
+
+/* bornoleft side text */
+.bornoleft {
+  flex: 1;
+}
+.bornoleft h1 {
+  font-size: 2.5rem;
+  margin-bottom: 15px;
+  color: #000000;
+}
+.bornoleft p {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  color: #de7504;
+}
+
+/* bornoright side carousel */
+.bornoright {
+  flex: 1.5;
+}
+
+/* Your existing bornocontainer carousel styles */
+.bornocontainer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  height: 500px;
+  gap: 10px;
+}
+
+.bornocontainer > div {
+  flex: 0 0 120px;
+  border-radius: 0.5rem;
+  transition: 0.5s ease-in-out;
+  cursor: pointer;
+  box-shadow: 1px 5px 15px #1e0e3e;
+  position: relative;
+  overflow: hidden;
+}
+
+.bornocontainer > div:nth-of-type(1) {
+  background: url("../assets/images/banner/banner\ \(1\).jpg")
+    no-repeat 50% / cover;
+}
+.bornocontainer > div:nth-of-type(2) {
+  background: url("../assets/images/banner/banner\ \(2\).jpg")
+    no-repeat 50% / cover;
+}
+.bornocontainer > div:nth-of-type(3) {
+  background: url("../assets/images/banner/banner\ \(3\).jpg")
+    no-repeat 50% / cover;
+}
+.bornocontainer > div:nth-of-type(4) {
+  background: url("../assets/images/banner/banner\ \(4\).jpg")
+    no-repeat 50% / cover;
+}
+
+.bornocontainer .content {
+  font-size: 1.5rem;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  opacity: 0;
+  flex-direction: column;
+  height: 100%;
+  justify-content: flex-end;
+  background: linear-gradient(
+    0deg,
+    rgba(2, 2, 46, 0.675) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateY(100%);
+  transition: opacity 0.5s ease-in-out, transform 0.5s 0.2s;
+  visibility: hidden;
+}
+.bornocontainer .content span {
+  display: block;
+  margin-top: 5px;
+  font-size: 1.2rem;
+}
+.bornocontainer > div:hover {
+  flex: 0 0 250px;
+  box-shadow: 1px 3px 15px #7645d8;
+  transform: translateY(-30px);
+}
+.bornocontainer > div:hover .content {
+  opacity: 1;
+  transform: translateY(0%);
+  visibility: visible;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .bornowrapper {
+    flex-direction: column;
+    text-align: center;
+  }
+  .bornoright {
+    width: 100%;
+  }
+  .bornocontainer {
+    height: 400px;
+  }
+  .bornoleft h1 {
+    font-size: 2rem;
+  }
+  .bornoleft p {
+    font-size: 1rem;
+  }
+}
