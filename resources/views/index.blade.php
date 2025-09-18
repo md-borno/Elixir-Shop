@@ -5,7 +5,7 @@
         <div class="bornowrapper">
         <!-- bornoleft Side -->
         <div class="bornoleft">
-            <h1>Discover, Love, and Shop Your Favorites in One Place</h1>
+            <h1>Discover, <span style="color: #ea1899;">Love</span>, and Shop Your Favorites in One Place</h1>
             <p>
                 Discover a vast collection of handpicked products, enjoy exclusive deals and offers, experience effortless browsing and seamless checkout, and bring home everything you love with fast delivery, top-notch customer service, and a shopping experience designed to delight you every single time you visit.</p>
         </div>

@@ -1,5 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Ubuntu+Mono&display=swap");
 .bornobanner-section {
+  
   min-height: 100vh;
   background: #ffffff;
   font-family: "Ubuntu Mono", monospace;
@@ -33,11 +34,12 @@
 .bornoleft p {
   font-size: 1.2rem;
   line-height: 1.6;
-  color: #de7504;
+  color: #ea1899;
 }
 
 /* bornoright side carousel */
 .bornoright {
+  margin-top: 100px;
   flex: 1.5;
 }
 

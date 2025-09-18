@@ -1,14 +1,17 @@
 @extends('layouts.admin')
 @section('content')
 <style>
-    .table-striped  th:nth-child(1), .table-striped  td:nth-child(1) {
-        width: 100px;   
+    .table-striped th:nth-child(1),
+    .table-striped td:nth-child(1) {
+        width: 100px;
     }
-    .table-striped  th:nth-child(2), .table-striped  td:nth-child(2) {
-        width: 250px;   
+
+    .table-striped th:nth-child(2),
+    .table-striped td:nth-child(2) {
+        width: 250px;
     }
 </style>
-<div class="main-content-inner">                            
+<div class="main-content-inner">
     <div class="main-content-wrap">
         <div class="flex items-center flex-wrap justify-between gap20 mb-27">
             <h3>Products</h3>
@@ -17,7 +20,7 @@
                     <a href="{{route('admin.index')}}">
                         <div class="text-tiny">Dashboard</div>
                     </a>
-                </li>                                                                           
+                </li>
                 <li>
                     <i class="icon-chevron-right"></i>
                 </li>
@@ -26,7 +29,7 @@
                 </li>
             </ul>
         </div>
-        
+
         <div class="wg-box">
             <div class="flex items-center justify-between gap10 flex-wrap">
                 <div class="wg-filter flex-grow">
@@ -39,11 +42,11 @@
                         </div>
                     </form>
                 </div>
-                <a class="tf-button style-1 w208" href="#"><i class="icon-plus"></i>Add new</a>
+                <a class="tf-button style-1 w208" href="{{route('admin.product.add')}}"><i class="icon-plus"></i>Add new</a>
             </div>
             <div class="table-responsive">
                 @if(Session::has('status'))
-                    <p class="alert alert-success">{{Session::get('status')}}</p>
+                <p class="alert alert-success">{{Session::get('status')}}</p>
                 @endif
                 <table class="table table-striped table-bordered">
                     <thead>
@@ -72,7 +75,7 @@
                                 <div class="name">
                                     <a href="#" class="body-title-2">{{$product->name}}</a>
                                     <div class="text-tiny mt-3">{{$product->slug}}</div>
-                                </div>  
+                                </div>
                             </td>
                             <td>${{$product->regular_price}}</td>
                             <td>${{$product->sale_price}}</td>
@@ -84,25 +87,31 @@
                             <td>{{$product->quantity}}</td>
                             <td>
                                 <div class="list-icon-function">
-                                    <div class="item eye">
-                                        <i class="icon-eye"></i>
-                                    </div>
-                                     <div class="item edit">
-                                        <i class="icon-edit-3"></i>
-                                    </div>
-                                    <div class="item text-danger delete">
-                                        <i class="icon-trash-2"></i>
-                                    </div>
+                                    <a href="">
+                                        <div class="item eye">
+                                            <i class="icon-eye"></i>
+                                        </div>
+                                    </a>
+                                    <a href="{{route('admin.product.edit',['id'=>$product->id])}}">
+                                        <div class="item edit">
+                                            <i class="icon-edit-3"></i>
+                                        </div>
+                                    </a>
+                                    <form action="" method="POST">
+                                        <div class="item text-danger delete">
+                                            <i class="icon-trash-2"></i>
+                                        </div>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
-                        @endforeach                                  
+                        @endforeach
                     </tbody>
                 </table>
             </div>
-            
+
             <div class="divider"></div>
-            <div class="flex items-center justify-between flex-wrap gap10 wgp-pagination">                
+            <div class="flex items-center justify-between flex-wrap gap10 wgp-pagination">
                 {{$products->links('pagination::bootstrap-5')}}
             </div>
         </div>

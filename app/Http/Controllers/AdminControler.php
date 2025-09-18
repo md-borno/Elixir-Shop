@@ -54,11 +54,11 @@ class AdminControler extends Controller
     public function brand_update(Request $request)
     {
         $request->validate([
-        'name'  => 'required',
-        // allow the same slug for the current brand by ignoring its id
-        'slug'  => ['required', Rule::unique('brands','slug')->ignore($request->id)],
-        'image' => 'nullable|mimes:png,jpg,jpeg|max:2048'
-    ]);
+            'name'  => 'required',
+            // allow the same slug for the current brand by ignoring its id
+            'slug'  => ['required', Rule::unique('brands', 'slug')->ignore($request->id)],
+            'image' => 'nullable|mimes:png,jpg,jpeg|max:2048'
+        ]);
 
         $brand = Brand::find($request->id);
         $brand->name = $request->name;
@@ -85,21 +85,20 @@ class AdminControler extends Controller
             $constraint->aspectRatio();
         })->save($destinationPath . '/' . $imageName);
     }
-    public function brand_delete($id){
-        $brand= Brand::find($id);
-        if(File::exists(public_path('uploads/brands').'/'.$brand->image))
-        {
-                File::delete(public_path('uploads/brands').'/'.$brand->image);
+    public function brand_delete($id)
+    {
+        $brand = Brand::find($id);
+        if (File::exists(public_path('uploads/brands') . '/' . $brand->image)) {
+            File::delete(public_path('uploads/brands') . '/' . $brand->image);
         }
         $brand->delete();
-        return redirect()->route('admin.brands')->with('status','Brand has been deleted sucessfully!');
-        
+        return redirect()->route('admin.brands')->with('status', 'Brand has been deleted sucessfully!');
     }
-// categories--------------------
+    // categories--------------------
     public function categories()
     {
-        $categories = Category::orderBy('id','DESC')->paginate(10);
-        return view('admin.categories',compact('categories'));
+        $categories = Category::orderBy('id', 'DESC')->paginate(10);
+        return view('admin.categories', compact('categories'));
     }
     public function category_add()
     {
@@ -140,11 +139,11 @@ class AdminControler extends Controller
     public function category_update(Request $request)
     {
         $request->validate([
-        'name'  => 'required',
-        // allow the same slug for the current brand by ignoring its id
-        'slug'  => ['required', Rule::unique('categories','slug')->ignore($request->id)],
-        'image' => 'nullable|mimes:png,jpg,jpeg|max:2048'
-    ]);
+            'name'  => 'required',
+            // allow the same slug for the current brand by ignoring its id
+            'slug'  => ['required', Rule::unique('categories', 'slug')->ignore($request->id)],
+            'image' => 'nullable|mimes:png,jpg,jpeg|max:2048'
+        ]);
 
         $category = Category::find($request->id);
         $category->name = $request->name;
@@ -162,22 +161,191 @@ class AdminControler extends Controller
         $category->save();
         return redirect()->route('admin.categories')->with('status', 'Category has been updated succesfully!');
     }
-    public function category_delete($id){
-        $category= Category::find($id);
-        if(File::exists(public_path('uploads/categories').'/'.$category->image))
-        {
-                File::delete(public_path('uploads/categories').'/'.$category->image);
+    public function category_delete($id)
+    {
+        $category = Category::find($id);
+        if (File::exists(public_path('uploads/categories') . '/' . $category->image)) {
+            File::delete(public_path('uploads/categories') . '/' . $category->image);
         }
         $category->delete();
-        return redirect()->route('admin.categories')->with('status','Category has been deleted sucessfully!');
-        
+        return redirect()->route('admin.categories')->with('status', 'Category has been deleted sucessfully!');
     }
 
 
     public function products()
     {
-        $products = Product::orderBy('created_at','DESC')->paginate(10);
-        return view('admin.products',compact('products'));
+        $products = Product::orderBy('created_at', 'DESC')->paginate(10);
+        return view('admin.products', compact('products'));
+    }
+    public function products_add()
+    {
+        $categories = Category::select('id', 'name')->orderBy('name')->get();
+        $brands = Brand::select('id', 'name')->orderBy('name')->get();
+        return view('admin.product-add', compact('categories', 'brands'));
+    }
+    public function product_store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required',
+            'slug' => 'required|unique:products,slug',
+            'category_id' => 'required',
+            'brand_id' => 'required',
+            'short_description' => 'required',
+            'description' => 'required',
+            'regular_price' => 'required',
+            'sale_price' => 'required',
+            'SKU' => 'required',
+            'stock_status' => 'required',
+            'featured' => 'required',
+            'quantity' => 'required',
+            'image' => 'required|mimes:png,jpg,jpeg|max:2048'
+        ]);
+        $product = new Product();
+        $product->name = $request->name;
+        $product->slug = Str::slug($request->name);
+        $product->short_description = $request->short_description;
+        $product->description = $request->description;
+        $product->regular_price = $request->regular_price;
+        $product->sale_price = $request->sale_price;
+        $product->SKU = $request->SKU;
+        $product->stock_status = $request->stock_status;
+        $product->featured = $request->featured;
+        $product->quantity = $request->quantity;
+        $product->category_id = $request->category_id;
+        $product->brand_id = $request->brand_id;
+
+        $current_timestamp = Carbon::now()->timestamp;
+        if ($request->hasFile('image')) {
+            if (File::exists(public_path('uploads/products') . '/' . $product->image)) {
+                File::delete(public_path('uploads/products') . '/' . $product->image);
+            }
+            if (File::exists(public_path('uploads/products/thumbnails') . '/' . $product->image)) {
+                File::delete(public_path('uploads/products/thumbnails') . '/' . $product->image);
+            }
+
+            $image = $request->file('image');
+            $imageName = $current_timestamp . '.' . $image->extension();
+            $this->GenerateThumbnailImage($image, $imageName);
+            $product->image = $imageName;
+        }
+        $gallery_arr = array();
+        $gallery_images = "";
+        $counter = 1;
+
+
+
+
+        if ($request->hasFile('images')) {
+            $oldGImages = explode(",", $product->images);
+            foreach ($oldGImages as $gimage) {
+                if (File::exists(public_path('uploads/products') . '/' . trim($gimage))) {
+                    File::delete(public_path('uploads/products') . '/' . trim($gimage));
+                }
+                if (File::exists(public_path('uploads/products/thumbails') . '/' . trim($gimage))) {
+                    File::delete(public_path('uploads/products/thumbails') . '/' . trim($gimage));
+                }
+            }
+            $allowedfileExtension = ['jpg', 'png', 'jpeg'];
+            $files = $request->file('images');
+            foreach ($files as $file) {
+                $gextension = $file->getClientOriginalExtension();
+                $check = in_array($gextension, $allowedfileExtension);
+                if ($check) {
+                    $gfilename = $current_timestamp . "-" . $counter . "." . $gextension;
+                    $this->GenerateThumbnailImage($file, $gfilename);
+                    array_push($gallery_arr, $gfilename);
+                    $counter = $counter + 1;
+                }
+            }
+            $gallery_images = implode(',', $gallery_arr);
+        }
+        $product->images = $gallery_images;
+        // $product->category_id = $request->category_id;
+        // $product->brand_id = $request->brand_id;
+        $product->save();
+        return redirect()->route('admin.products')->with('status', 'Record has been added successfully !');
     }
 
+    public function GenerateThumbnailImage($image, $imageName)
+    {
+        $destinationPathThumbnail = public_path('uploads/products/thumbnails');
+        $destinationPath = public_path('uploads/products');
+        $img = Image::read($image->path());
+
+        $img->cover(540, 689, "top");
+        $img->resize(540, 689, function ($constraint) {
+            $constraint->aspectRatio();
+        })->save($destinationPath . '/' . $imageName);
+
+        $img->resize(104, 104, function ($constraint) {
+            $constraint->aspectRatio();
+        })->save($destinationPathThumbnail . '/' . $imageName);
+    }
+    public function edit_product($id)
+    {
+        $product = Product::find($id);
+        $categories = Category::Select('id', 'name')->orderBy('name')->get();
+        $brands = Brand::Select('id', 'name')->orderBy('name')->get();
+        return view('admin.product-edit', compact('product', 'categories', 'brands'));
+    }
+    public function update_product(Request $request)
+    {
+        $request->validate([
+            'name' => 'required',
+            'slug' => 'required|unique:products,slug,' . $request->id,
+            'category_id' => 'required',
+            'brand_id' => 'required',
+            'short_description' => 'required',
+            'description' => 'required',
+            'regular_price' => 'required',
+            'sale_price' => 'required',
+            'SKU' => 'required',
+            'stock_status' => 'required',
+            'featured' => 'required',
+            'quantity' => 'required',
+            'image' => 'required|mimes:png,jpg,jpeg|max:2048'
+        ]);
+
+        $product = Product::find($request->id);
+        $product->name = $request->name;
+        $product->slug = Str::slug($request->name);
+        $product->short_description = $request->short_description;
+        $product->description = $request->description;
+        $product->regular_price = $request->regular_price;
+        $product->sale_price = $request->sale_price;
+        $product->SKU = $request->SKU;
+        $product->stock_status = $request->stock_status;
+        $product->featured = $request->featured;
+        $product->quantity = $request->quantity;
+        $current_timestamp = Carbon::now()->timestamp;
+
+        if ($request->hasFile('image')) {
+            $product->image = $request->image;
+            $file_extention = $request->file('image')->extension();
+            $file_name = $current_timestamp . '.' . $file_extention;
+            $path = $request->image->storeAs('products', $file_name, 'public');
+            $product->image = $path;
+        }
+        $gallery_arr = array();
+        $gallery_images = "";
+        $counter = 1;
+        if ($request->hasFile('images')) {
+            $allowedfileExtension = ['jpg', 'png', 'jpeg'];
+            $files = $request->file('images');
+            foreach ($files as $file) {
+                $gextension = $file->getClientOriginalExtension();
+                $check = in_array($gextension, $allowedfileExtension);
+                if ($check) {
+                    $gfilename = $current_timestamp . "-" . $counter . "." . $gextension;
+                    $gpath = $file->storeAs('products', $gfilename, 'public');
+                    array_push($gallery_arr, $gpath);
+                    $counter = $counter + 1;
+                }
+            }
+            $gallery_images = implode(', ', $gallery_arr);
+        }
+        $product->images = $gallery_images;
+        $product->save();
+        return redirect()->route('admin.products')->with('status', 'Record has been updated successfully !');
+    }
 }

@@ -74,27 +74,40 @@
 </div>
 @endsection
 
-@push('scripts')
+@push("scripts")
 <script>
-    $(function() {
-    $("#myFile").on("change", function(e) {
-        const [file] = this.files;
-        if (file) {
-            $("#imgpreview img").attr('src', URL.createObjectURL(file));
-            $("#imgpreview").show(); // show container
-        }
+    $(function(){
+        // Single image preview
+        $("#myFile").on("change",function(e){
+            const [file] = this.files;
+            if (file) {
+                $("#imgpreview img").attr('src', URL.createObjectURL(file));
+                $("#imgpreview").show();
+            }
+        });
+
+        // Gallery preview
+        $("#gFile").on("change",function(e){
+            $(".gitems").remove();
+            const gphotos = this.files;
+            $.each(gphotos,function(key,val){
+                $("#galUpload").prepend(`
+                    <div class="item gitems"><img src="${URL.createObjectURL(val)}" alt=""></div>
+                `);
+            });
+        });
+
+        // Auto slug
+        $("input[name='name']").on("change",function(){
+            $("input[name='slug']").val(StringToSlug($(this).val()));
+        });
     });
 
-    $("input[name='name']").on("change", function() {
-        $("input[name='slug']").val(StringToSlug($(this).val()));
-    });
-});
-
-function StringToSlug(Text) {
-    return Text.toLowerCase()
-        .replace(/[^\w ]+/g, "")
-        .replace(/ +/g, "-");
-}
-
+    // Convert string to slug
+    function StringToSlug(Text) {
+        return Text.toLowerCase()
+            .replace(/[^\w ]+/g, "")   // remove non-word characters
+            .replace(/ +/g, "-");      // replace spaces with hyphens
+    }
 </script>
 @endpush

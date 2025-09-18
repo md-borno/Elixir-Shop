@@ -32,6 +32,13 @@ Route::middleware(['auth', AuthAdmin::class])->group(function () {
         Route::get('/admin/category/edit/{id}', [AdminControler::class, 'category_edit'])->name('admin.category.edit');
         Route::put('/admin/category/update', [AdminControler::class, 'category_update'])->name('admin.category.update');
         Route::delete('/admin/category/delete/{id}', [AdminControler::class, 'category_delete'])->name('admin.category.delete');
-
+      
+        // products
         Route::get('/admin/products', [AdminControler::class, 'products'])->name('admin.products');
+        Route::get('/admin/product/add', [AdminControler::class, 'products_add'])->name('admin.product.add');
+        Route::post('/admin/product/store', [AdminControler::class, 'product_store'])->name('admin.product.store');
+        Route::get('/admin/product/edit/{id}', [AdminControler::class, 'edit_product'])->name('admin.product.edit');
+        Route::put('/admin/product/update',[AdminControler::class,'update_product'])->name('admin.product.update');
+        // Route::put('/admin/product/update',[AdminControler::class,'update_product'])->name('admin.product.update');
+
 });
